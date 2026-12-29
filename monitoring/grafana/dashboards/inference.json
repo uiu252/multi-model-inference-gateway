@@ -1,0 +1,226 @@
+{
+  "uid": "inference-monitoring",
+  "title": "Inference gateway and GPU",
+  "tags": [
+    "inference"
+  ],
+  "schemaVersion": 41,
+  "version": 1,
+  "refresh": "5s",
+  "time": {
+    "to": "now",
+    "from": "now-15m"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Estimated cost per request",
+      "description": "Mean estimated GPU cost for successful requests over one minute. Overlap can inflate the estimate.",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "inference-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "w": 12,
+        "x": 0,
+        "y": 0,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "unit": "currencyUSD"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "range": true,
+          "refId": "A",
+          "legendFormat": "{{model}}",
+          "datasource": {
+            "uid": "inference-prometheus",
+            "type": "prometheus"
+          },
+          "expr": "sum by (model) (rate(generation_estimated_cost_usd_total[1m])) / (sum by (model) (rate(generation_requests_total{outcome=\"success\"}[1m])) > 0)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "P95 gateway latency",
+      "description": "Histogram estimate of the 95th percentile for successful requests over one minute.",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "inference-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "w": 12,
+        "x": 12,
+        "y": 0,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "range": true,
+          "refId": "A",
+          "legendFormat": "{{model}}",
+          "datasource": {
+            "uid": "inference-prometheus",
+            "type": "prometheus"
+          },
+          "expr": "1000 * histogram_quantile(0.95, sum by (model, le) (rate(generation_latency_seconds_bucket[1m])))"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Requests per model",
+      "description": "Gateway requests per second by tier and outcome.",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "inference-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "w": 12,
+        "x": 0,
+        "y": 8,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "range": true,
+          "refId": "A",
+          "legendFormat": "{{model}} / {{outcome}}",
+          "datasource": {
+            "uid": "inference-prometheus",
+            "type": "prometheus"
+          },
+          "expr": "sum by (model, outcome) (rate(generation_requests_total[1m]))"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "GPU utilization",
+      "description": "Device utilization from NVIDIA DCGM. Both models share this device.",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "inference-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "w": 12,
+        "x": 12,
+        "y": 8,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "range": true,
+          "refId": "A",
+          "legendFormat": "GPU {{gpu}}",
+          "datasource": {
+            "uid": "inference-prometheus",
+            "type": "prometheus"
+          },
+          "expr": "DCGM_FI_DEV_GPU_UTIL"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "GPU prefix cache hit rate",
+      "description": "Fraction of queried prefix blocks found in vLLM cache.",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "inference-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "w": 12,
+        "x": 0,
+        "y": 16,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "range": true,
+          "refId": "A",
+          "legendFormat": "{{model}}",
+          "datasource": {
+            "uid": "inference-prometheus",
+            "type": "prometheus"
+          },
+          "expr": "vllm:gpu_prefix_cache_hit_rate >= 0"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "GPU KV-cache usage",
+      "description": "Fraction of the allocated vLLM GPU KV cache in use.",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "inference-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "w": 12,
+        "x": 12,
+        "y": 16,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "range": true,
+          "refId": "A",
+          "legendFormat": "{{model}}",
+          "datasource": {
+            "uid": "inference-prometheus",
+            "type": "prometheus"
+          },
+          "expr": "vllm:gpu_cache_usage_perc"
+        }
+      ]
+    }
+  ]
+}

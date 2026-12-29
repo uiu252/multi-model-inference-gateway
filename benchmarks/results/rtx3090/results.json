@@ -1,0 +1,118 @@
+{
+  "base_url": "http://127.0.0.1:8080",
+  "mock": false,
+  "prompts": [
+    "Name a primary color.",
+    "What is the capital of Japan?",
+    "Give one example of a fruit.",
+    "What is 12 plus 15?",
+    "Explain why continuous batching improves inference throughput.",
+    "Compare horizontal and vertical scaling for an inference service.",
+    "Design an API that routes requests to models with different latency targets.",
+    "How does the KV cache save work during text generation?"
+  ],
+  "max_tokens": 128,
+  "temperature": 0,
+  "warmup_requests_per_mode": 8,
+  "results": [
+    {
+      "mode": "always-small",
+      "concurrency": 1,
+      "requests": 128,
+      "elapsed_seconds": 86.88412124000001,
+      "tokens_per_second": 45.485871797947866,
+      "requests_per_second": 1.4732266169375827,
+      "p50_latency_ms": 29.779770000004646,
+      "p95_latency_ms": 2768.190384000036,
+      "estimated_cost_per_1k_usd": 0.07434324270663352
+    },
+    {
+      "mode": "always-small",
+      "concurrency": 8,
+      "requests": 128,
+      "elapsed_seconds": 13.826187925,
+      "tokens_per_second": 285.8343906098759,
+      "requests_per_second": 9.257794027850233,
+      "p50_latency_ms": 40.45459799999662,
+      "p95_latency_ms": 3618.4267360000604,
+      "estimated_cost_per_1k_usd": 0.0922531664055815
+    },
+    {
+      "mode": "always-small",
+      "concurrency": 32,
+      "requests": 128,
+      "elapsed_seconds": 4.281728724999994,
+      "tokens_per_second": 922.9916825242136,
+      "requests_per_second": 29.894467450176958,
+      "p50_latency_ms": 82.66281199996683,
+      "p95_latency_ms": 3792.9729179999185,
+      "estimated_cost_per_1k_usd": 0.10341799629935777
+    },
+    {
+      "mode": "always-medium",
+      "concurrency": 1,
+      "requests": 128,
+      "elapsed_seconds": 346.10645523799997,
+      "tokens_per_second": 36.844155337210026,
+      "requests_per_second": 0.36982840990926,
+      "p50_latency_ms": 3445.3161960000216,
+      "p95_latency_ms": 3483.000589000085,
+      "estimated_cost_per_1k_usd": 0.29759318156071235
+    },
+    {
+      "mode": "always-medium",
+      "concurrency": 8,
+      "requests": 128,
+      "elapsed_seconds": 51.701339869999856,
+      "tokens_per_second": 246.6473795856006,
+      "requests_per_second": 2.475757887935765,
+      "p50_latency_ms": 3924.804323999979,
+      "p95_latency_ms": 4077.3899040000288,
+      "estimated_cost_per_1k_usd": 0.3439702278264236
+    },
+    {
+      "mode": "always-medium",
+      "concurrency": 32,
+      "requests": 128,
+      "elapsed_seconds": 16.205729164999866,
+      "tokens_per_second": 786.8822112331103,
+      "requests_per_second": 7.898441267082663,
+      "p50_latency_ms": 4403.925533999882,
+      "p95_latency_ms": 4815.852941000003,
+      "estimated_cost_per_1k_usd": 0.3935663822931973
+    },
+    {
+      "mode": "routed",
+      "concurrency": 1,
+      "requests": 128,
+      "elapsed_seconds": 265.55320188899987,
+      "tokens_per_second": 38.74176596936813,
+      "requests_per_second": 0.4820126403653889,
+      "p50_latency_ms": 2941.844829000047,
+      "p95_latency_ms": 3504.290459999993,
+      "estimated_cost_per_1k_usd": 0.2282714025915644
+    },
+    {
+      "mode": "routed",
+      "concurrency": 8,
+      "requests": 128,
+      "elapsed_seconds": 38.32832692599982,
+      "tokens_per_second": 268.4176645608079,
+      "requests_per_second": 3.3395665886259147,
+      "p50_latency_ms": 3084.2951309998625,
+      "p95_latency_ms": 3878.8716299998214,
+      "estimated_cost_per_1k_usd": 0.2525626535196578
+    },
+    {
+      "mode": "routed",
+      "concurrency": 32,
+      "requests": 128,
+      "elapsed_seconds": 12.490783675999864,
+      "tokens_per_second": 823.6472800155562,
+      "requests_per_second": 10.24755558339728,
+      "p50_latency_ms": 3107.5382230001196,
+      "p95_latency_ms": 4318.6553789998925,
+      "estimated_cost_per_1k_usd": 0.2737300960424109
+    }
+  ]
+}

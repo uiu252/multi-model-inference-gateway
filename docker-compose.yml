@@ -1,0 +1,91 @@
+x-vllm: &vllm
+  image: vllm/vllm-openai:${VLLM_IMAGE_TAG:-v0.8.5.post1}
+  environment:
+    VLLM_USE_V1: "0"
+  shm_size: "1gb"
+  volumes:
+    - huggingface-cache:/root/.cache/huggingface
+  deploy:
+    resources:
+      reservations:
+        devices:
+          - driver: nvidia
+            device_ids: ["0"]
+            capabilities: [gpu]
+
+x-vllm-health: &vllm-health
+  interval: 10s
+  timeout: 5s
+  retries: 12
+  start_period: 10m
+
+services:
+  vllm-medium:
+    <<: *vllm
+    command:
+      - --model
+      - microsoft/phi-2
+      - --port
+      - "8001"
+      - --dtype
+      - float16
+      - --max-model-len
+      - "2048"
+      - --gpu-memory-utilization
+      - "${MEDIUM_GPU_MEMORY_UTILIZATION:-0.45}"
+      - --enforce-eager
+      - --enable-prefix-caching
+      - --show-hidden-metrics-for-version
+      - "0.7"
+    healthcheck:
+      <<: *vllm-health
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=3).close()"]
+
+  vllm-small:
+    <<: *vllm
+    depends_on:
+      vllm-medium:
+        condition: service_healthy
+    command:
+      - --model
+      - TinyLlama/TinyLlama-1.1B-Chat-v1.0
+      - --port
+      - "8000"
+      - --dtype
+      - float16
+      - --max-model-len
+      - "2048"
+      - --gpu-memory-utilization
+      - "${SMALL_GPU_MEMORY_UTILIZATION:-0.35}"
+      - --enforce-eager
+      - --enable-prefix-caching
+      - --show-hidden-metrics-for-version
+      - "0.7"
+    healthcheck:
+      <<: *vllm-health
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).close()"]
+
+  router:
+    build: .
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-8080}:8080"
+    environment:
+      SMALL_BACKEND_URL: http://vllm-small:8000
+      MEDIUM_BACKEND_URL: http://vllm-medium:8001
+      BACKEND_TIMEOUT_SECONDS: "${BACKEND_TIMEOUT_SECONDS:-60}"
+      HEALTH_TIMEOUT_SECONDS: "${HEALTH_TIMEOUT_SECONDS:-2}"
+      GPU_HOURLY_COST_USD: "${GPU_HOURLY_COST_USD:-0}"
+      MOCK_BACKENDS: "false"
+    depends_on:
+      vllm-small:
+        condition: service_healthy
+      vllm-medium:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=4).close()"]
+      interval: 10s
+      timeout: 6s
+      retries: 5
+
+volumes:
+  huggingface-cache:

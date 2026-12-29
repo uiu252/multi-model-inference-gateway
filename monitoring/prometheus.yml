@@ -1,0 +1,21 @@
+global:
+  scrape_interval: 5s
+  scrape_timeout: 3s
+
+scrape_configs:
+  - job_name: gateway
+    static_configs:
+      - targets: ["router:8080"]
+
+  - job_name: vllm
+    static_configs:
+      - targets: ["vllm-small:8000"]
+        labels:
+          model: small
+      - targets: ["vllm-medium:8001"]
+        labels:
+          model: medium
+
+  - job_name: gpu
+    static_configs:
+      - targets: ["dcgm-exporter:9400"]
